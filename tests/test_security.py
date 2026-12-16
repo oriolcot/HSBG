@@ -33,5 +33,9 @@ class SecurityLimitsTests(unittest.TestCase):
         self.assertNotIn('old', backend._career_jobs)
 
     def test_api_documentation_is_not_public(self):
-        routes = {route.path for route in backend.app.routes}
+        routes = {getattr(route, 'path', None) for route in backend.app.routes}
+        admin_routes = {route.path for route in backend.admin_api_router.routes}
         self.assertFalse(routes & {'/docs', '/redoc', '/openapi.json'})
+        self.assertFalse(admin_routes & {'/docs', '/redoc', '/openapi.json'})
+        self.assertIsNone(backend.app.docs_url)
+        self.assertIsNone(backend.app.openapi_url)

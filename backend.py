@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,7 +15,10 @@ from pathlib import Path
 from threading import Condition, Lock, Thread, local
 from uuid import uuid4
 
+from admin_api import ApiCareerPayload, ApiSearchPayload, require_api_key, router as admin_api_router
+
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(admin_api_router)
 
 # Example for Oracle:
 # CORS_ALLOWED_ORIGINS=https://oriolcot.github.io
@@ -518,6 +521,38 @@ def seasons(mode: str = "battlegrounds", region: str = "US"):
     }
 
 
+@app.get("/api/v1/seasons")
+def api_v1_seasons(mode: str = "battlegrounds", region: str = "US",
+                   _: dict = Depends(require_api_key)):
+    return seasons(mode, region)
+
+
+@app.post("/api/v1/search")
+def api_v1_search(request: Request, payload: ApiSearchPayload,
+                  _: dict = Depends(require_api_key)):
+    return search_players(request, payload.btags, payload.mode, payload.region, payload.season)
+
+
+@app.post("/api/v1/career")
+def api_v1_career(request: Request, payload: ApiCareerPayload,
+                  credential: dict = Depends(require_api_key)):
+    result = start_career_search(request, payload.btag, payload.mode, payload.region)
+    if isinstance(result, JSONResponse) and result.status_code == 202:
+        payload = json.loads(result.body)
+        with _lock:
+            job = _career_jobs.get(payload.get("jobId"))
+            if job is not None:
+                job["api_key_id"] = credential["id"]
+    return result
+
+
+@app.get("/api/v1/career/{job_id}")
+def api_v1_career_status(job_id: str, request: Request,
+                         credential: dict = Depends(require_api_key)):
+    request.state.api_key_id = credential["id"]
+    return career_search_status(job_id, request)
+
+
 @app.get("/buscar")
 def search_players(
     request: Request,
@@ -532,7 +567,7 @@ def search_players(
         raise HTTPException(status_code=400, detail="Invalid region.")
 
     client_ip = get_client_ip(request)
-    if client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
+    if not getattr(request.state, "api_key_id", None) and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
         raise HTTPException(status_code=429, detail="Too many searches. Please try again in a minute.")
 
     current_season = get_current_season(region, mode)
@@ -706,7 +741,7 @@ def start_career_search(
         raise HTTPException(status_code=400, detail="Enter one valid BattleTag.")
 
     client_ip = get_client_ip(request)
-    if client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
+    if not getattr(request.state, "api_key_id", None) and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
         raise HTTPException(
             status_code=429,
             detail="Too many searches. Please try again in a minute.",
@@ -765,10 +800,10 @@ def start_career_search(
 
 
 @app.get("/career/{job_id}")
-def career_search_status(job_id: str):
+def career_search_status(job_id: str, request: Request):
     with _lock:
         job = _career_jobs.get(job_id)
-        if not job:
+        if not job or (job.get("api_key_id") and job.get("api_key_id") != getattr(request.state, "api_key_id", None)):
             raise HTTPException(status_code=404, detail="Season-history search not found or expired.")
         if job["status"] == "completed":
             return {"status": "completed", "result": job["result"]}
