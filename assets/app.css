@@ -232,3 +232,26 @@ textarea[aria-invalid="true"] { border-color: #b35e52; }
   .controls { gap: 10px; }
   .form-actions { gap: 14px; margin-block: 18px; }
 }
+
+.api-request { display: grid; grid-template-columns: .8fr 1.2fr; gap: 42px; margin: 0 0 46px; padding: 32px; }
+.api-request-intro h2 { margin-top: 10px; font: 500 27px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.8px; }
+.api-request-intro p { margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+.api-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.api-fields label { display: grid; gap: 6px; color: #35463e; font-size: 12px; font-weight: 600; }
+.api-fields input, .api-fields textarea { width: 100%; border: 1px solid #cdd7cf; border-radius: 8px; background: #fbfcfa; color: var(--ink); padding: 11px 12px; font-size: 14px; font-weight: 400; }
+.api-fields input { min-height: 44px; }
+.api-fields textarea { min-height: 102px; resize: vertical; }
+.api-fields input:focus, .api-fields textarea:focus { outline: 0; border-color: #34715a; box-shadow: 0 0 0 3px #34715a19; }
+.api-fields input:disabled, .api-fields textarea:disabled { opacity: .65; cursor: wait; }
+.api-purpose-field, .api-url-field { grid-column: 1 / -1; }
+.optional-label { color: var(--muted); font-size: 10px; font-weight: 400; }
+.api-credit { display: flex; align-items: flex-start; gap: 10px; margin-top: 17px; color: #46554c; font-size: 12px; line-height: 1.5; }
+.api-credit input { margin-top: 3px; accent-color: var(--accent); }
+.api-request-actions { display: flex; align-items: center; gap: 18px; margin-top: 16px; }
+.api-request-actions .search-button { min-width: 170px; min-height: 44px; }
+.api-request-actions .status { margin: 0; }
+.api-privacy-note { margin-top: 13px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.api-request-status-error { color: var(--red) !important; }
+.api-request-status-success { color: var(--green) !important; }
+@media (max-width: 720px) { .api-request { grid-template-columns: 1fr; gap: 22px; padding: 23px; } }
+@media (max-width: 480px) { .api-fields { grid-template-columns: 1fr; } .api-purpose-field, .api-url-field { grid-column: auto; } .api-request-actions { align-items: stretch; flex-direction: column; gap: 10px; } .api-request-actions .search-button { width: 100%; } }
