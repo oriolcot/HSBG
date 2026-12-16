@@ -9,7 +9,7 @@
 
 ---
 
-**[Installation, live mode and hosting guides](docs/wiki/Home.md)**
+**[Project guides](docs/wiki/Home.md)** · **[Request and use API access](docs/wiki/API-access.md)**
 
 ## Find your place in the tavern
 
@@ -50,13 +50,25 @@ The production search limit is **10 searches per minute per IP**, shared between
 
 ## Project layout
 
-- `backend.py`: FastAPI search API and same-origin frontend serving.
-- `index.html`: responsive HSBG interface.
-- `assets/app.js`: frontend behavior, kept outside HTML for script restrictions.
-- `assets/branding/`: logo, browser icons and background textures.
-- `archive_leaderboards.py`: resumable completed-season archive builder.
-- `refresh_current.py`: current leaderboard snapshot collector.
-- `tests/`: API behavior, resource-limit and history UI checks.
+- `backend.py`: serves the public search UI, validates searches, and implements search/history plus authenticated API routes.
+- `admin_api.py`: accepts API access requests, verifies private admin/API credentials, records aggregate API usage, and sends review emails.
+- `index.html`: renders the public player search, data notes, community links, and API access request form.
+- `assets/app.css`: styles the public HSBG site, including its responsive search and API request form.
+- `assets/app.js`: handles public player lookup, history search, and result rendering.
+- `assets/access-request.js`: validates and submits the API access form and displays its status.
+- `admin.html`: defines the private API request, credential, and usage workspace.
+- `assets/admin.css`: styles the private administration workspace for desktop and mobile.
+- `assets/admin.js`: loads admin data and handles request review, archiving, deletion, key revocation, and usage refresh.
+- `assets/branding/`: public logo variants, browser icons, and decorative textures used by the site.
+- `archive_leaderboards.py`: builds local archives of completed seasons and resumes interrupted archive jobs.
+- `refresh_current.py`: captures current public leaderboards into local snapshots.
+- `requirements.txt`: pins the Python packages required by the web service and admin API.
+- `tests/test_admin_api.py`: checks API request intake, admin authentication, key issuance, rate limits, and usage handling.
+- `tests/test_security.py`: checks bounded rate-limit state, retained career jobs, and disabled interactive API documentation.
+- `tests/`: also contains player search, live-mode, deployment, and browser-interface checks; each test file names the behavior it covers.
+- `docs/wiki/API-access.md`: explains how to request and use an HSBG API key.
+- `docs/wiki/Admin-access.md`: documents private admin controls and server-side configuration without real secrets.
+- `docs/wiki/`: local setup, on-demand live mode, self-hosting, and project overview guides.
 - `archives/` and `current_leaderboards/`: generated data, excluded from Git.
 
 Private production configuration is intentionally excluded. See [SECURITY.md](SECURITY.md) for deployment guidance and responsible reporting.
@@ -116,6 +128,10 @@ Tests require no live Blizzard requests. Node.js is needed only for the frontend
 HSBG does not ask for Battle.net credentials. Search inputs are validated and player results are rendered as text. Request limits help reduce abuse.
 
 Private hosting configuration, credentials, operational logs and local data files are not part of the public source distribution. Security controls reduce risk but cannot guarantee that a service is vulnerability-free. Never enter passwords or access tokens into the player search.
+
+## Request API access
+
+Use the **API access** link on [hsbg.win](https://hsbg.win/#api-access), or follow the [API access guide](docs/wiki/API-access.md). Requests are reviewed manually; a form submission does not create a key automatically.
 
 
 </details>
