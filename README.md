@@ -9,7 +9,7 @@
 
 ---
 
-**[Project guides](docs/wiki/Home.md)** · **[Request and use API access](docs/wiki/API-access.md)**
+**[Project guides](docs/wiki/Home.md)** · **[Request and use API access](docs/wiki/API-access.md)** · **[File-by-file change notes](CHANGELOG.md)**
 
 ## Find your place in the tavern
 
