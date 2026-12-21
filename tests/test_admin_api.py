@@ -200,9 +200,16 @@ class AdminApiTests(unittest.TestCase):
         self.assertIn("Update", subject)
         self.assertNotIn("<script>", html_body)
         self.assertIn("&lt;b&gt;", html_body)
-        subject, _, html_body = admin_api._email_content("custom", row, None, "Hello <img src=x>")
+        self.assertIn(f'href="{admin_api.API_GUIDE_URL}"', html_body)
+        self.assertIn(admin_api.API_GUIDE_URL, text_body)
+        subject, text_body, html_body = admin_api._email_content("custom", row, None, "Hello <img src=x>")
         self.assertIn("message", subject)
         self.assertNotIn("<img", html_body)
+        self.assertIn(f'href="{admin_api.API_GUIDE_URL}"', html_body)
+        self.assertIn(admin_api.API_GUIDE_URL, text_body)
+        _, text_body, html_body = admin_api._email_content("approve", row, "test-key", None)
+        self.assertIn(f'href="{admin_api.API_GUIDE_URL}"', html_body)
+        self.assertIn(admin_api.API_GUIDE_URL, text_body)
 
     def test_admin_key_list_exposes_only_masked_key_metadata(self):
         request_id = admin_api.create_access_request(self.payload, "203.0.113.42", self.now)["id"]

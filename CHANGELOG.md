@@ -1,5 +1,15 @@
 # HSBG change notes
 
+## API email guide link · 2026-12-21
+
+API decision emails now include a direct link to the public integration guide so requesters can follow the setup instructions when they receive a response.
+
+| File | What changed |
+| --- | --- |
+| `admin_api.py` | Added the public API guide URL to the plain-text and embedded HTML link in approval, decline and custom-response emails. |
+| `tests/test_admin_api.py` | Verified that all three response email types include the guide URL in plain text and a working HTML hyperlink. |
+| `CHANGELOG.md` | Recorded the exact API email and test updates in this entry. |
+
 ## API access and administration · 2026-12-16
 
 This release adds reviewed API access requests, authenticated integration endpoints, the private admin workspace, and their operating instructions. The table describes the purpose of each changed file in this release.

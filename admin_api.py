@@ -37,6 +37,7 @@ _db_init_lock = threading.Lock()
 _db_ready_paths: set[str] = set()
 _jwks_clients: dict[str, jwt.PyJWKClient] = {}
 _jwks_lock = threading.Lock()
+API_GUIDE_URL = "https://github.com/oriolcot/HSBG/blob/main/docs/wiki/API-access.md"
 
 
 class AccessRequestPayload(BaseModel):
@@ -383,20 +384,22 @@ def _resend_config():
 def _email_content(action: str, row: sqlite3.Row | dict[str, Any], api_key: str | None,
                    message: str | None) -> tuple[str, str, str]:
     project = html.escape(row["project"])
+    guide_plain = "API guide: " + API_GUIDE_URL
+    guide_markup = f'<p><a href="{API_GUIDE_URL}">Read the HSBG API guide</a></p>'
     if action == "approve":
         subject = "Your HSBG API access request is approved"
         plain = (f"Your request for {row['project']} is approved. API key: {api_key}" + chr(10) +
                  "Send it as an Authorization: Bearer token to /api/v1 endpoints (10 requests per minute). "
-                 "Keep it secret; do not place it in browser code.")
+                 "Keep it secret; do not place it in browser code." + chr(10) + guide_plain)
         markup = (f"<p>Your request for <strong>{project}</strong> is approved.</p>"
                   f"<p>API key: <code>{html.escape(api_key or '')}</code></p>"
-                  "<p>Keep it secret; do not put it in browser code.</p>")
+                  "<p>Keep it secret; do not put it in browser code.</p>" + guide_markup)
     else:
         answer = message or "Thanks for your interest. I cannot approve this API access request at this time."
         subject = ("A message about your HSBG API access request" if action == "custom"
                    else "Update on your HSBG API access request")
-        plain = answer
-        markup = "<p>" + html.escape(answer).replace("\\n", "<br>") + "</p>"
+        plain = answer + chr(10) + guide_plain
+        markup = "<p>" + html.escape(answer).replace("\\n", "<br>") + "</p>" + guide_markup
     return subject, plain, markup
 
 def _send_email(to: str, subject: str, text_body: str, html_body: str, idem: str) -> str:
