@@ -68,10 +68,11 @@ textarea:disabled, select:disabled { opacity: .65; cursor: wait; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
 .season-field { grid-column: 1 / -1; }
 .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin: 22px 0; }
-.history-control label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.history-control input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
-.history-control small { display: block; margin: 4px 0 0 27px; font-size: 12px; line-height: 1.4; color: var(--muted); }
-.history-control.is-disabled label { color: #79847d; cursor: default; }
+.history-control { flex: 1; min-width: 0; padding: 12px 15px; border: 1px solid #dce5dc; border-left: 3px solid var(--accent); border-radius: 9px; background: #f8faf7; }
+.history-control label { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.history-control input { flex: 0 0 18px; margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.history-control small { display: block; max-width: 610px; margin: 5px 0 0 28px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.history-control.is-disabled label { color: #53645a; cursor: default; }
 .search-button { flex-shrink: 0; min-width: 205px; min-height: 47px; padding: 11px 24px; border: 1px solid transparent; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 2px 2px #1b403418; transition: background .15s; }
 .search-button::after { content: '→'; margin-left: 16px; font-weight: 400; }
 .search-button:hover:not(:disabled) { background: var(--accent-hover); }
