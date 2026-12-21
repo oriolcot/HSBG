@@ -16,9 +16,11 @@ from threading import Condition, Lock, Thread, local
 from uuid import uuid4
 
 from admin_api import ApiCareerPayload, ApiSearchPayload, require_api_key, router as admin_api_router
+from browser_access import require_browser_search, require_browser_poll, router as browser_access_router
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(admin_api_router)
+app.include_router(browser_access_router)
 
 # Example for Oracle:
 # CORS_ALLOWED_ORIGINS=https://oriolcot.github.io
@@ -553,7 +555,7 @@ def api_v1_career_status(job_id: str, request: Request,
     return career_search_status(job_id, request)
 
 
-@app.get("/buscar")
+@app.get("/buscar", dependencies=[Depends(require_browser_search)])
 def search_players(
     request: Request,
     btags: str,
@@ -567,7 +569,9 @@ def search_players(
         raise HTTPException(status_code=400, detail="Invalid region.")
 
     client_ip = get_client_ip(request)
-    if not getattr(request.state, "api_key_id", None) and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
+    if (not getattr(request.state, "api_key_id", None)
+            and not getattr(request.state, "browser_session_id", None)
+            and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip)):
         raise HTTPException(status_code=429, detail="Too many searches. Please try again in a minute.")
 
     current_season = get_current_season(region, mode)
@@ -723,7 +727,7 @@ def run_career_search(job_id, tag, mode, region, current_season, seasons_to_scan
                 finished_at=time.monotonic())
 
 
-@app.get("/career")
+@app.get("/career", dependencies=[Depends(require_browser_search)])
 def start_career_search(
     request: Request,
     btag: str,
@@ -741,7 +745,9 @@ def start_career_search(
         raise HTTPException(status_code=400, detail="Enter one valid BattleTag.")
 
     client_ip = get_client_ip(request)
-    if not getattr(request.state, "api_key_id", None) and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip):
+    if (not getattr(request.state, "api_key_id", None)
+            and not getattr(request.state, "browser_session_id", None)
+            and client_ip not in TRUSTED_IPS and client_is_rate_limited(client_ip)):
         raise HTTPException(
             status_code=429,
             detail="Too many searches. Please try again in a minute.",
@@ -771,6 +777,8 @@ def start_career_search(
                 detail="The season-history queue is full. Please try again later.",
             )
         _career_jobs[job_id] = {
+            "api_key_id": getattr(request.state, "api_key_id", None),
+            "browser_session_id": getattr(request.state, "browser_session_id", None),
             "status": "queued",
             "completed_seasons": 0,
             "current_season": current_season,
@@ -799,11 +807,13 @@ def start_career_search(
     )
 
 
-@app.get("/career/{job_id}")
+@app.get("/career/{job_id}", dependencies=[Depends(require_browser_poll)])
 def career_search_status(job_id: str, request: Request):
     with _lock:
         job = _career_jobs.get(job_id)
-        if not job or (job.get("api_key_id") and job.get("api_key_id") != getattr(request.state, "api_key_id", None)):
+        if (not job
+                or (job.get("api_key_id") and job["api_key_id"] != getattr(request.state, "api_key_id", None))
+                or (job.get("browser_session_id") and job["browser_session_id"] != getattr(request.state, "browser_session_id", None))):
             raise HTTPException(status_code=404, detail="Season-history search not found or expired.")
         if job["status"] == "completed":
             return {"status": "completed", "result": job["result"]}
